@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Personal Dashboard</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 0;
+}
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+nav {
+    display: flex;
+    justify-content: center;
+    background: #eee;
+}
+nav button {
+    padding: 10px 20px;
+    border: none;
+    background: #ccc;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+nav button.active, nav button:hover {
+    background: #007bff;
+    color: white;
+}
+section {
+    display: none;
+    padding: 20px;
+}
+section.active {
+    display: block;
+}
+input, select, button {
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+button.submit-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button.submit-btn:hover {
+    background-color: #218838;
+}
+#output {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-top: 10px;
+    white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Student Personal Dashboard</h1>
+</header>
+
+<nav>
+    <button class="tab-btn active" data-tab="profile">Profile</button>
+    <button class="tab-btn" data-tab="age">Age Checker</button>
+    <button class="tab-btn" data-tab="greeting">Greeting</button>
+    <button class="tab-btn" data-tab="calculator">Calculator</button>
+    <button class="tab-btn" data-tab="quotes">Quotes</button>
+    <button class="tab-btn" data-tab="json">View Info (JSON)</button>
+</nav>
+<section id="profile" class="active">
+    <h2>Enter Your Personal Info</h2>
+    <label>Name:</label><br>
+    <input type="text" id="name"><br>
+    <label>Birth Year:</label><br>
+    <input type="number" id="birthYear"><br>
+    <label>City:</label><br>
+    <input type="text" id="city"><br>
+    <button class="submit-btn" onclick="saveProfile()">Save Profile</button>
+    <div id="profileOutput"></div>
+</section>
+<section id="age">
+    <h2>Check Your Age & Eligibility</h2>
+    <button class="submit-btn" onclick="checkAge()">Check Age</button>
+    <div id="ageOutput"></div>
+</section>
+<section id="greeting">
+    <h2>Greeting</h2>
+    <button class="submit-btn" onclick="showGreeting()">Show Greeting</button>
+    <div id="greetingOutput"></div>
+</section>
+<section id="calculator">
+    <h2>Basic Calculator</h2>
+    <input type="number" id="num1" placeholder="Number 1">
+    <input type="number" id="num2" placeholder="Number 2"><br>
+    <select id="operation">
+        <option value="+">Addition (+)</option>
+        <option value="-">Subtraction (-)</option>
+        <option value="*">Multiplication (*)</option>
+        <option value="/">Division (/)</option>
+    </select><br>
+    <button class="submit-btn" onclick="calculate()">Calculate</button>
+    <div id="calcOutput"></div>
+</section>
+<section id="quotes">
+    <h2>Motivational Quote</h2>
+    <button class="submit-btn" onclick="showQuote()">Show Quote</button>
+    <div id="quoteOutput"></div>
+</section>
+<section id="json">
+    <h2>Your Info in JSON</h2>
+    <button class="submit-btn" onclick="showJSON()">Show JSON</button>
+    <div id="jsonOutput"></div>
+</section>
+
+<script>
+const tabs = document.querySelectorAll('.tab-btn');
+const sections = document.querySelectorAll('section');
+
+tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+});
+let student = { name: "", birthYear: "", city: "" };
+function saveProfile(){
+    try {
+        const name = document.getElementById('name').value.trim();
+        const birthYear = Number(document.getElementById('birthYear').value);
+        const city = document.getElementById('city').value.trim();
+        if(!name || !birthYear || !city) throw "All fields are required!";
+        if(birthYear < 1900 || birthYear > new Date().getFullYear()) throw "Enter valid birth year!";
+        student.name = name;
+        student.birthYear = birthYear;
+        student.city = city;
+        document.getElementById('profileOutput').textContent = `Profile Saved! Welcome, ${name} from ${city}.`;
+    } catch(err) {
+        document.getElementById('profileOutput').textContent = "Error: " + err;
+    }
+}
+function checkAge(){
+    try {
+        if(!student.birthYear) throw "Please save your profile first!";
+        const age = new Date().getFullYear() - student.birthYear;
+        const eligible = age >= 18 ? "You are eligible." : "You are not eligible yet.";
+        document.getElementById('ageOutput').textContent = `Your Age: ${age}\n${eligible}`;
+    } catch(err) {
+        document.getElementById('ageOutput').textContent = "Error: " + err;
+    }
+}
+function showGreeting(){
+    try {
+        if(!student.name) throw "Please save your profile first!";
+        const hour = new Date().getHours();
+        let greet = "Hello";
+        if(hour < 12) greet = "Good Morning";
+        else if(hour < 18) greet = "Good Afternoon";
+        else greet = "Good Evening";
+        document.getElementById('greetingOutput').textContent = `${greet}, ${student.name}!`;
+    } catch(err) {
+        document.getElementById('greetingOutput').textContent = "Error: " + err;
+    }
+}
+function calculate(){
+    try {
+        const n1 = Number(document.getElementById('num1').value);
+        const n2 = Number(document.getElementById('num2').value);
+        const op = document.getElementById('operation').value;
+        if(isNaN(n1) || isNaN(n2)) throw "Enter valid numbers!";
+        let result;
+        if(op === "+") result = n1 + n2;
+        else if(op === "-") result = n1 - n2;
+        else if(op === "*") result = n1 * n2;
+        else if(op === "/") {
+            if(n2 === 0) throw "Cannot divide by zero!";
+            result = n1 / n2;
+        }
+        document.getElementById('calcOutput').textContent = `Result: ${result}`;
+    } catch(err) {
+        document.getElementById('calcOutput').textContent = "Error: " + err;
+    }
+}
+const quotes = [
+    "Believe in yourself!",
+    "Keep pushing forward.",
+    "Every day is a new opportunity.",
+    "You can do it!",
+    "Never stop learning."
+];
+function showQuote(){
+    const random = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('quoteOutput').textContent = random;
+}
+
+function showJSON(){
+    if(!student.name) document.getElementById('jsonOutput').textContent = "No info saved yet.";
+    else document.getElementById('jsonOutput').textContent = JSON.stringify(student, null, 2);
+}
+</script>
+
+</body>
+</html>
